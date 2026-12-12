@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hadiah Kecil dari aku ✨</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js & Canvas Confetti -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        roseSoft: '#FFF0F5',
+                        roseBlush: '#FFE4EC',
+                        rosePrimary: '#E15B88',
+                        roseDeep: '#B83B66',
+                        pearlWhite: '#FFFCFD',
+                        champagne: '#D4AF37',
+                        champagneLight: '#F4E5B8',
+                        inkDark: '#4A2535',
+                        inkMuted: '#7D5264'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Audio Lokal -->
+    <audio id="bg-audio" src="about-sinta.mp3" loop preload="auto"></audio>
+
+    <!-- ================= OVERLAY AWAL: TOMBOL TAP + HITUNG MUNDUR 10 DETIK ================= -->
+    <div id="countdown-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center transition-all duration-1000">
+        
+        <!-- Tahap 1: Tombol Pembuka -->
+        <div id="intro-gate" class="glass-panel max-w-md w-full rounded-[2.25rem] p-8 sm:p-10 relative overflow-hidden">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 border border-roseBlush text-rosePrimary text-xs font-semibold tracking-wider uppercase mb-5 shadow-sm">
+                <span>💌 Ada Sesuatu Buat Kamu</span>
+            </div>
+
+            <div class="text-5xl my-3 animate-float">🌸</div>
+
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-inkDark leading-snug">
+                Halooooo :v ✨
+            </h2>
+            <button type="button" onclick="beginExperience()" class="mt-6 w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-rosePrimary to-roseDeep text-white font-semibold text-sm sm:text-base shadow-lg hover:scale-105 active:scale-95 transition cursor-pointer relative z-20">
+                Yuk klik aja ✨
+            </button>
+        </div>
+
+        <!-- Tahap 2: Hitung Mundur 10 Detik Lambat -->
+        <div id="intro-countdown-box" class="hidden glass-panel max-w-md w-full rounded-[2.25rem] p-8 sm:p-10 relative overflow-hidden">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 border border-roseBlush text-rosePrimary text-xs font-semibold tracking-wider uppercase mb-5 shadow-sm">
+                <span>✨ Bentar ya ✨</span>
+            </div>
+
+            <div class="relative w-32 h-32 mx-auto my-2 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border-2 border-rosePrimary/30 animate-ping"></div>
+                <div class="absolute inset-2 rounded-full bg-gradient-to-b from-white to-roseBlush border-4 border-white shadow-xl flex items-center justify-center">
+                    <span id="countdown-number" class="font-serif text-6xl font-bold text-gradient-rose">10</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Ambient 3D Canvas & Cursor Glow -->
+    <canvas id="bg-canvas"></canvas>
+    <div id="cursor-glow" class="hidden md:block"></div>
+
+    <!-- Top Header -->
+    <header class="fixed top-0 left-0 right-0 z-30 px-4 py-3 md:px-8 md:py-4 flex items-center justify-between pointer-events-none">
+        <div class="pointer-events-auto glass-panel px-3.5 py-1.5 rounded-full flex items-center gap-2 text-xs md:text-sm font-medium text-inkDark">
+            <span class="w-2 h-2 rounded-full bg-rosePrimary animate-ping"></span>
+            <span>Bab <span id="current-slide-num" class="font-bold text-rosePrimary">1</span> / <span id="total-slide-num">13</span></span>
+        </div>
+
+        <div id="progress-dots" class="pointer-events-auto hidden md:flex items-center gap-1.5 glass-panel px-4 py-2 rounded-full"></div>
+
+        <div class="glass-panel px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-xs md:text-sm font-medium text-inkDark">
+            <div id="eq-container" class="flex items-end gap-0.5 h-4 eq-playing">
+                <span class="eq-bar h-1.5"></span>
+                <span class="eq-bar h-2.5"></span>
+                <span class="eq-bar h-1.5"></span>
+                <span class="eq-bar h-2"></span>
+            </div>
+            <span id="music-label" class="truncate max-w-[125px] sm:max-w-none">About Sinta - The 2005</span>
+        </div>
+    </header>
+
+    <!-- ================= MAIN 13 SLIDES ================= -->
+    <main class="slide-container">
+
+        <!-- SLIDE 1: PEMBUKA -->
+        <section id="slide-1" class="slide active">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-10 text-center">
+                <div class="reveal-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-roseBlush/80 text-rosePrimary text-xs font-semibold tracking-wider mb-4">
+                    <span>🌸 A Little Birthday Surprise · 21</span>
+                </div>
+                <h1 class="reveal-2 font-serif text-3xl sm:text-5xl font-bold text-inkDark leading-tight">
+                    <span class="text-gradient-rose block">
+                        Barakallah Fii Umrik
+                    </span>
+                    <span class="text-gradient-rose block mt-1">
+                        Sinta Dewi Putri Rahayu
+                    </span>
+                </h1>
+                
+                <div class="reveal-4 mt-7">
+                    <button type="button" onclick="nextSlide()" class="px-7 py-3.5 rounded-full bg-gradient-to-r from-rosePrimary to-roseDeep text-white font-semibold text-sm sm:text-base shadow-lg hover:scale-105 active:scale-95 transition cursor-pointer relative z-20">
+                        Yuk klik aja ✨
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: 3 CATATAN TENTANG KAMU -->
+        <section id="slide-2" class="slide">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Bab 2 · Hal Hal Kecil</span>
+                    <span id="note-counter" class="text-xs font-medium text-inkMuted">0/3 cerita terbuka</span>
+                </div>
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-inkDark">Tiga Hal yang Bikin Kamu Istimewa</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-1 mb-5">Aku tulis 3 hal yang paling keliatan dari kamu di mata aku, padahal aslinya sih lebih dari 3 hehe. Ketuk satu satu ya:</p>
+
+                <div class="space-y-3">
+                    <div onclick="toggleChapterNote(this)" class="chapter-note glass-card-sub rounded-2xl p-4 cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-sm sm:text-base text-inkDark">1. Cara kamu tetap bertahan di masa sulit</span>
+                            <span class="note-icon text-lg">💌</span>
+                        </div>
+                        <p class="note-body hidden text-xs sm:text-sm text-inkMuted mt-2.5 leading-relaxed">
+                            Kamu mungkin ngga selalu cerita waktu hari kamu lagi berat, tapi kamu tetap berusaha jalanin dan nyelesain satu per satu. Itu keren banget sih menurut aku, kaya cerita kamu waktu SMP pas dijauhin sama temen. Aku ngga bermaksud ngungkit itu ya, tapi dari situ aku liat betapa kuatnya kamu. Pasti berat banget kan jalaninnya waktu itu? Gapapa ya, makasih banyak udah bertahan sampe sekarang.
+                        </p>
+                    </div>
+
+                    <div onclick="toggleChapterNote(this)" class="chapter-note glass-card-sub rounded-2xl p-4 cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-sm sm:text-base text-inkDark">2. Kehangatan yang kamu bawa ke sekitar</span>
+                            <span class="note-icon text-lg">💌</span>
+                        </div>
+                        <p class="note-body hidden text-xs sm:text-sm text-inkMuted mt-2.5 leading-relaxed">
+                            Kamu mau tau ngga? Kehadiran kamu tuh bikin suasana jadi kerasa lebih hidup dan nyenengin. Makasih banyak ya udah mau hadir, bahkan sekadar ngobrol atau bercanda bareng lewat Discord aja rasanya udah seneng banget hehe.
+                        </p>
+                    </div>
+
+                    <div onclick="toggleChapterNote(this)" class="chapter-note glass-card-sub rounded-2xl p-4 cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-sm sm:text-base text-inkDark">3. Ketulusan yang ada dalam diri kamu</span>
+                            <span class="note-icon text-lg">💌</span>
+                        </div>
+                        <p class="note-body hidden text-xs sm:text-sm text-inkMuted mt-2.5 leading-relaxed">
+                            Aku suka cara kamu ngobrol, bercanda, dan nanggepin hal kecil semuanya kerasa tulus, ngga dibuat buat, dan bener bener apa adanya jadi diri kamu sendiri. Di umur 21 ini, semoga ketulusan kamu ketemu sama orang orang yang tulus juga ya.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: MINI GAME 1 -->
+        <section id="slide-3" class="slide">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9 text-center">
+                <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Mini Game 1 / 7</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-inkDark mt-2">Tangkap 5 Hati Kecil</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-1">Hatinya suka kabur kaburan nih, coba tangkap sampe 5 kali ya! Santai aja, jangan buru buru.</p>
+                <div class="mt-2 font-bold text-rosePrimary text-sm" id="g1-score">0 / 5</div>
+
+                <div id="g1-arena" class="relative w-full h-56 sm:h-64 rounded-2xl bg-white/75 border border-roseBlush mt-4 overflow-hidden">
+                    <button type="button" id="g1-target" onclick="catchHeartGame()" style="left: 44%; top: 40%;" class="absolute text-4xl transition-all duration-200 hover:scale-125 active:scale-90 cursor-pointer select-none">
+                        💗
+                    </button>
+                </div>
+
+                <p id="g1-msg" class="hidden mt-4 text-xs sm:text-sm font-semibold text-roseDeep bg-roseBlush/80 py-2.5 px-4 rounded-xl">
+                    Dapet semua dong! Gesit juga tangan kamu, hehe. Yuk lanjut ke bab sebelah.
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: ADA SEDIKIT PESAN BUAT KAMU (FLIP CARDS) -->
+        <section id="slide-4" class="slide">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9">
+                <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Bab 4 · Catatan Kecil</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-inkDark mt-2">Ada Sedikit Pesan Buat Kamu</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-1 mb-5">Di balik tiap kartu ini, ada sedikit hal yang pengen aku sampein. Ketuk satu satu ya.</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="flip-card" onclick="toggleFlipCard(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front text-center">
+                                <span class="text-3xl mb-2">🌷</span>
+                                <p class="font-semibold text-sm text-inkDark">Kalau Lagi Cape</p>
+                                <span class="text-[11px] text-rosePrimary mt-1">Ketuk buat buka ya</span>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="text-xs sm:text-sm leading-relaxed">
+                                    Kalo suatu hari semuanya kerasa cape banget, jangan ngerasa harus kuat terus ya. Kamu boleh berhenti sebentar, tarik napas, terus lanjut lagi waktu udah siap. Ngga perlu maksain diri.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flip-card" onclick="toggleFlipCard(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front text-center">
+                                <span class="text-3xl mb-2">☁️</span>
+                                <p class="font-semibold text-sm text-inkDark">Kalau Lagi Banyak Pikiran</p>
+                                <span class="text-[11px] text-rosePrimary mt-1">Ketuk buat buka ya</span>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="text-xs sm:text-sm leading-relaxed">
+                                    Aku tau kadang ada banyak hal yang menuhin kepala kamu. Aku ngga bakal sok tau cara terbaik buat ngatasinnya, tapi aku harap kamu nemu ruang buat nenangin diri dan liat semuanya lebih jernih ya.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flip-card" onclick="toggleFlipCard(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front text-center">
+                                <span class="text-3xl mb-2">🍵</span>
+                                <p class="font-semibold text-sm text-inkDark">Jangan Lupa Kasih Waktu Buat Diri Sendiri</p>
+                                <span class="text-[11px] text-rosePrimary mt-1">Ketuk buat buka ya</span>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="text-xs sm:text-sm leading-relaxed">
+                                    Di tengah kesibukan dan hal hal yang lagi kamu kerjain, jangan lupa nyisihin waktu buat istirahat dan ngelakuin hal yang bikin kamu seneng ya. Kamu juga butuh jeda buat diri kamu sendiri.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flip-card" onclick="toggleFlipCard(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front text-center">
+                                <span class="text-3xl mb-2">🤍</span>
+                                <p class="font-semibold text-sm text-inkDark">Tetap Jadi Diri Kamu Sendiri</p>
+                                <span class="text-[11px] text-rosePrimary mt-1">Ketuk buat buka ya</span>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="text-xs sm:text-sm leading-relaxed">
+                                    Kamu ngga perlu berubah jadi orang lain biar disukai sekitar. Cara kamu ketawa, cerita, dan jadi diri kamu yang sekarang aja udah punya kesan tersendiri ko, hehe.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: MINI GAME 2 -->
+        <section id="slide-5" class="slide">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9 text-center">
+                <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Mini Game 2 / 7</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-inkDark mt-2">Tangkap 6 Bunga</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-1">Pencet tombol di bawah, terus tangkepin  bunga yang jatoh sampe dapet 6 ya!</p>
+                <div class="mt-2 font-bold text-rosePrimary text-sm" id="g2-score">0 / 6</div>
+
+                <div id="g2-arena" class="relative w-full h-56 sm:h-64 rounded-2xl bg-white/75 border border-roseBlush mt-4 overflow-hidden flex items-center justify-center">
+                    <button type="button" id="g2-start-btn" onclick="startPetalGame()" class="px-6 py-2.5 rounded-full bg-rosePrimary text-white text-xs sm:text-sm font-semibold shadow-md hover:scale-105 transition cursor-pointer">
+                        Mulai Hujan bunga 🌸
+                    </button>
+                </div>
+
+                <p id="g2-msg" class="hidden mt-4 text-xs sm:text-sm font-semibold text-roseDeep bg-roseBlush/80 py-2.5 px-4 rounded-xl">
+                    Mantap, 6 bunga udah kekumpul! Gampang kan? Lanjut yuk.
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: BEBERAPA DOA KECIL DARI AKU -->
+        <section id="slide-6" class="slide">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Bab 6 · Harapan & Doa</span>
+                    <span id="prayer-counter" class="text-xs font-medium text-inkMuted">0/4 doa terbuka</span>
+                </div>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-inkDark">Beberapa Doa Kecil dari Aku</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-1 mb-5">Buka keempat kartu doa ini satu-satu ya.</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div onclick="togglePrayerCard(this)" class="prayer-card glass-card-sub rounded-2xl p-4">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-sm text-inkDark"><span class="prayer-icon inline-block mr-1">🤲</span> Kesehatan</span>
+                            <span class="prayer-status text-[11px] text-rosePrimary font-medium">Ketuk buat baca →</span>
+                        </div>
+                        <p class="prayer-body hidden text-xs sm:text-sm text-inkMuted mt-2.5 leading-relaxed">
+                            Semoga badan kamu sehat terus, tidur kamu nyenyak, dan kamu punya cukup tenaga buat ngejalanin aktivitas kamu ya.
+                        </p>
+                    </div>
+
+                    <div onclick="togglePrayerCard(this)" class="prayer-card glass-card-sub rounded-2xl p-4">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-sm text-inkDark"><span class="prayer-icon inline-block mr-1">🌱</span> Ketenangan, Langkah & Rezeki</span>
+                            <span class="prayer-status text-[11px] text-rosePrimary font-medium">Ketuk buat baca →</span>
+                        </div>
+                        <p class="prayer-body hidden text-xs sm:text-sm text-inkMuted mt-2.5 leading-relaxed">
+                            Semoga hati kamu dikasih tenang, urusan kuliah dan rencana kamu dimudahin jalannya, dan rezeki kamu dilancarkan terus, aamiin.
+                        </p>
+                    </div>
+
+                    <div onclick="togglePrayerCard(this)" class="prayer-card glass-card-sub rounded-2xl p-4">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-sm text-inkDark"><span class="prayer-icon inline-block mr-1">🤍</span> Lingkungan yang Baik</span>
+                            <span class="prayer-status text-[11px] text-rosePrimary font-medium">Ketuk buat baca →</span>
+                        </div>
+                        <p class="prayer-body hidden text-xs sm:text-sm text-inkMuted mt-2.5 leading-relaxed">
+                            Semoga kamu ketemu sama orang-orang yang tulus, ngehargain keberadaan kamu, dan bikin kamu ngerasa aman di mana pun kamu berada.
+                        </p>
+                    </div>
+
+                    <div onclick="togglePrayerCard(this)" class="prayer-card glass-card-sub rounded-2xl p-4">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-sm text-inkDark"><span class="prayer-icon inline-block mr-1">✨</span> Kebahagiaan Sederhana</span>
+                            <span class="prayer-status text-[11px] text-rosePrimary font-medium">Ketuk buat baca →</span>
+                        </div>
+                        <p class="prayer-body hidden text-xs sm:text-sm text-inkMuted mt-2.5 leading-relaxed">
+                            Semoga hal kecil di sekitar kamu kaya obrolan ringan atau kabar baik udah cukup buat bikin kamu senyum tulus hampir tiap hari ya. Aamiin.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: MINI GAME 3 -->
+        <section id="slide-7" class="slide">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9 text-center">
+                <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Mini Game 3 / 7</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-inkDark mt-2">Urutkan Angka 1 Sampai 6</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-1">Ketuk angkanya urut dari 1 sampe 6 ya, jangan kelewat! Sekarang cari angka: <strong id="g3-next" class="text-rosePrimary">1</strong></p>
+
+                <div class="grid grid-cols-3 gap-3 max-w-xs mx-auto mt-5">
+                    <button type="button" onclick="tapNumberOrder(this, 4)" class="py-4 rounded-2xl bg-white border border-roseBlush text-inkDark font-bold text-lg shadow-sm transition cursor-pointer">4</button>
+                    <button type="button" onclick="tapNumberOrder(this, 1)" class="py-4 rounded-2xl bg-white border border-roseBlush text-inkDark font-bold text-lg shadow-sm transition cursor-pointer">1</button>
+                    <button type="button" onclick="tapNumberOrder(this, 6)" class="py-4 rounded-2xl bg-white border border-roseBlush text-inkDark font-bold text-lg shadow-sm transition cursor-pointer">6</button>
+                    <button type="button" onclick="tapNumberOrder(this, 2)" class="py-4 rounded-2xl bg-white border border-roseBlush text-inkDark font-bold text-lg shadow-sm transition cursor-pointer">2</button>
+                    <button type="button" onclick="tapNumberOrder(this, 5)" class="py-4 rounded-2xl bg-white border border-roseBlush text-inkDark font-bold text-lg shadow-sm transition cursor-pointer">5</button>
+                    <button type="button" onclick="tapNumberOrder(this, 3)" class="py-4 rounded-2xl bg-white border border-roseBlush text-inkDark font-bold text-lg shadow-sm transition cursor-pointer">3</button>
+                </div>
+
+                <p id="g3-hint" class="mt-3 text-xs text-rosePrimary font-medium min-h-[1.25rem]"></p>
+
+                <p id="g3-msg" class="hidden mt-3 text-xs sm:text-sm font-semibold text-roseDeep bg-roseBlush/80 py-2.5 px-4 rounded-xl">
+                    Bener semua dong, fokus juga kamu ya hehe. Lanjut lagi yuk!
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: MINI GAME 4 -->
+        <section id="slide-8" class="slide">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9 text-center">
+                <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Mini Game 4 / 7</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-inkDark mt-2">Cocokkan 4 Pasang Kartu</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-1">Buka kartunya dua-dua dan cari pasangan gambar yang kembar ya! Ketemu: <strong id="g4-pairs" class="text-rosePrimary">0 / 4</strong></p>
+
+                <div id="g4-grid" class="grid grid-cols-4 gap-2.5 max-w-xs mx-auto mt-5"></div>
+
+                <p id="g4-hint" class="mt-3 text-xs text-rosePrimary font-medium min-h-[1.25rem]"></p>
+
+                <p id="g4-msg" class="hidden mt-3 text-xs sm:text-sm font-semibold text-roseDeep bg-roseBlush/80 py-2.5 px-4 rounded-xl">
+                    Wah, akhirnya ketemu semua! Tajem juga ingatan kamu, wkwkwk.
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 9: MINI GAME 5 (SCRATCH CARD) -->
+        <section id="slide-9" class="slide">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9 text-center">
+                <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Mini Game 5 / 7</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-inkDark mt-2">Hapus Tirai Embun</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-1">Gosok-gosok kotak pink di bawah ini sampe tulisannya keliatan jelas ya (<strong id="g5-pct" class="text-rosePrimary">0%</strong>).</p>
+
+                <div class="relative w-full max-w-md mx-auto h-44 rounded-2xl overflow-hidden border-2 border-roseBlush mt-4 bg-white flex items-center justify-center p-5 shadow-inner">
+                    <p class="font-serif text-base sm:text-lg font-semibold text-roseDeep leading-relaxed">
+                        "Makasih ya udah hadir di dunia ini. Seneng rasanya bisa kenal orang kaya kamu. Semoga banyak hal baik dateng ke hidup kamu 🤍"
+                    </p>
+                    <canvas id="g5-canvas" class="absolute inset-0 w-full h-full cursor-pointer touch-none"></canvas>
+                </div>
+
+                <p id="g5-msg" class="hidden mt-4 text-xs sm:text-sm font-semibold text-roseDeep bg-roseBlush/80 py-2.5 px-4 rounded-xl">
+                    Nah, kebuka kan tulisannya! Hehe, yuk lanjut ke bab berikutnya.
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 10: MINI GAME 6 (MINI PUZZLE 4 POTONGAN — TAP TO ARRANGE) -->
+        <section id="slide-10" class="slide">
+            <div class="glass-panel rounded-[2rem] p-5 sm:p-8 text-center">
+                <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Mini Game 6 / 7</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-inkDark mt-2">Mini Puzzle 4 Potongan</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-1">
+                    Ketuk dua potongan buat nuker posisinya sampe gambarnya pas ya! Posisi pas: <strong id="g6-count" class="text-rosePrimary">0 / 4</strong>
+                </p>
+
+                <!-- Tombol Petunjuk Gambar Utuh -->
+                <div class="mt-2.5 flex justify-center">
+                    <button type="button" id="g6-hint-btn" onclick="togglePuzzleHint()" class="px-3.5 py-1 rounded-full bg-white/90 border border-roseBlush text-rosePrimary text-xs font-semibold shadow-sm hover:scale-105 active:scale-95 transition cursor-pointer">
+                        👀 Intip Gambar Utuh
+                    </button>
+                </div>
+
+                <!-- Preview Petunjuk (Tersembunyi default) -->
+                <div id="g6-hint-preview" class="hidden mt-3 flex flex-col items-center">
+                    <div class="p-1.5 rounded-2xl bg-white border border-roseBlush shadow-md">
+                        <img id="g6-hint-img" src="" alt="Petunjuk gambar utuh" class="w-28 h-28 sm:w-32 sm:h-32 rounded-xl object-cover">
+                    </div>
+                    <span class="text-[11px] text-inkMuted mt-1">Susun jadi kaya gini ya, hehe</span>
+                </div>
+
+                <!-- Papan Puzzle 2x2 -->
+                <div class="mt-4 flex justify-center">
+                    <div id="puzzle-grid-4" class="puzzle-grid-4"></div>
+                </div>
+
+                <p id="g6-status-note" class="mt-2.5 text-xs text-rosePrimary font-medium min-h-[1.25rem]">
+                    Ketuk salah satu potongan dulu buat mulai nuker ya!
+                </p>
+
+                <p id="g6-msg" class="hidden mt-3 text-xs sm:text-sm font-semibold text-roseDeep bg-roseBlush/80 py-2.5 px-4 rounded-xl leading-relaxed">
+                    Yeay, akhirnya selesai juga! Wkwkwk. Gampang kan? Semoga hal hal baik yang kamu harapkan juga bisa satu per satu terwujud ya. 🤍
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 11: MINI GAME 7 (ISI TANGKI SEMANGAT) -->
+        <section id="slide-11" class="slide">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9 text-center">
+                <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Mini Game Terakhir · 7 / 7</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-inkDark mt-2">Semangat Umur 21</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-1">Pencet tombol di bawah berkali kali sampe meterannya penuh 100% ya!</p>
+
+                <div class="w-full max-w-md mx-auto h-6 rounded-full bg-white border border-roseBlush overflow-hidden mt-5 p-1">
+                    <div id="g8-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-rosePrimary to-champagne transition-all duration-200"></div>
+                </div>
+                <div id="g8-pct" class="mt-2 text-sm font-bold text-rosePrimary">0%</div>
+
+                <button type="button" onclick="chargeEnergy()" class="mt-4 px-7 py-3 rounded-full bg-gradient-to-r from-rosePrimary to-roseDeep text-white text-sm font-semibold shadow-md hover:scale-105 active:scale-95 transition cursor-pointer">
+                    ⚡ Tambah Semangat
+                </button>
+
+                <p id="g8-msg" class="hidden mt-4 text-xs sm:text-sm font-semibold text-roseDeep bg-roseBlush/80 py-2.5 px-4 rounded-xl">
+                    Full 100% nih! Game-nya udah kelar semua, sekarang baca surat kecil dari aku di slide sebelah ya.
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 12: SURAT PANJANG PERSONAL (MENJELANG AKHIR) -->
+        <section id="slide-12" class="slide">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9">
+                <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Bab 12 · Surat Kecil Buat Kamu</span>
+                <div class="letter-scroll mt-4 max-h-64 overflow-y-auto pr-2 space-y-3 text-xs sm:text-sm text-inkDark leading-relaxed">
+                    <p>To Sinta,</p>
+                    <p>
+                        22:46 WIB - Desa Marengo
+
+                    Sebelumnya, aku mau minta maaf buat rencana kita malem Sabtu kemarin. Seharusnya aku bisa luangin waktu bareng kamu walaupun sekedar lewat discord sambil cerita, bercanda, atau sekadar nemenin kamu kaya biasa nya. Aku minta maaf ya. buat malam itu aku mau bilang "Good night and have a nice dream" hehe. Dengan Jujur, selama aku ada di sini, jaringan aku benar benar ngga ada sekali. Aku udah coba cari sinyal ke tempat lain, berharap bisa ngabarin kamu. Tapi ternyata tetep ngga bisa.Tapi satu hal yang perlu kamu tau, aku ngga lupa. Aku nggak lupa sama rencana itu, ngga lupa dengan hari istimewa kamu, dan ngga lupa kalo ada seseorang yang sedang bertambah usia hari ini. Di tengah keterbatasan jaringan yang ada, aku mutusin buat sesuatu yang mungkin terlihat sederhana, tapi punya banyak cerita di dalamnya. Aku buat website kecil ini sebagai hadiah buat kamu. Mungkin bukan hadiah yang bisa kamu pegang atau simpan di suatu tempat, tapi aku harap setiap bagian di dalamnya bisa jadi sesuatu yang bahagia buat kamu kenang.
+                    Banyak hal yang sebenarnya pengen banget aku ceritain. Beberapa di antaranya udah aku simpan di setiap slide web ini, mulai dari hal hal kecil yang aku perhatiin, bagaimana aku melihat diri kamu, sampe alasan sederhana kenapa kehadiran kamu bisa ngasih kesan tersendiri. Semua itu akhirnya aku kumpulin di sini, dalam satu pesan yang mungkin cukup Panjang buat dibaca. Jadi, semoga kamu ngga bosan membacanya ya hehe.
+                    Barakallah fii umrik, Sinta Dewi Putri Rahayu. Selamat bertambah usia yang ke 21 tahun ya...
+                    Di hari yang istimewa ini, aku mau bilang makasih. Makasih banyak karena sudah bertahan sejauh ini. Makasih banyak karena masih memilih buat lanjut melangkah, mungkin ada hari hari kamu yang terasa berat buat dijalanin. Aku tau, bertambah usia bukan sekadar tentang angka aja yang berubah, tapi juga tentang begitu banyak perjalanan, pengalaman, dan hal hal yang udah berhasil kamu lewati sejauh ini. Mungkin ada beberapa hari yang bikin kamu ngerasa cape, ada saat saat ketika banyak hal berjalan ngga sesuai harapan, atau ada pikiran yang terlalu berisik sampe susah buat kamu ceritain. Mungkin ada banyak juga hal yang lebih milih buat kamu simpan sendiri. Aku memang ngga tau seluruh cerita di balik setiap hari kamu, tapi aku harap kamu selalu punya kekuatan, selalu punya cara buat lewatin semua itu ya.
+                    Jangan ngerasa kalo perjalanan kamu selama ini sia sia. Setiap usaha, setiap keberanian buat coba lagi, setiap langkah kecil yang mungkin terliat biasa aja, semuanya tetap berarti. Kamu udah sampe sejauh ini, dan menurut aku itu adalah sesuatu yang pantes buat kamu apresiasi.
+                    Aku juga mau bilang makasih banyak karena udah kasih kesempatan dan waktu yang udah kamu luangin buat aku. makasih banyak ya untuk setiap ceritanya, tawanya, candaannya, dan momen momen seru lain nya. Mungkin bagi sebagian orang, hal hal seperti itu keliatan biasa aja. Tapi buat aku, ada kebahagiaan tersendiri bisa menghabiskan waktu dan ngelakuin sesuatu yang seru bersamamu.
+                    yaa, kebahagiaan ngga harus datang dari sesuatu yang besar. Kadang, cukup dari obrolan sederhana, dengar cerita dari kamu, denger ketawa kamu, atau dapet kabar kamu baik baik aja. Kadang Hal hal kecil itu bisa jadi sesuatu yang berkesan. Walaupun Jarak memisahkan kita ngga selalu bisa ketemu secara langsung, aku tetap bersyukur karena masih bisa kenal kamu lewat berbagai cara. Sesederhana liat senyum kamu lewat postingan atau story kamu, kadang udah cukup buat hari aku terasa sedikit lebih baik. Mungkin terliat lebay, terlalu drama, atau cuma omong kosong tapi menurut aku, hal hal kecil dari diri kamu yang berhasil meninggalkan kesan tersendiri.
+                    Di usia yang baru ini, semoga kamu bisa lebih banyak menemukan alasan buat bahagia. Semoga semua hal baik yang lGI kamu usahain perlahan bisa nemuin jalannya. Apa pun tujuan yang sedang kamu kejar, semoga satu satu semuanya terwujud ya. Kalo memang ada sesuatu yang waktu waktu lebih lama, semoga kamu tetap diberikan kesabaran dan kekuatan buat ngejalaninya ya.
+                    Semoga rezeki kamu selalu dilancarkan, segala urusan kamu di mudahkan, dan keluarga kamu senantiasa diberikan kesehatan, kebahagiaan, serta keberkahan yang ga ada batas nya. Semoga Allah selalu jagain kamu di mana pun kamu berada, melindungi setiap langkah Langkah kamu, menjauhkan kamu dari hal hal yang ngga baik, dan mempertemukan kamu dengan banyak kesempatan dan orang orang yang membawa kebaikan ke hidup kamu.
+                    Aku juga berharap, di antara semua kesibukan dan hal hal yang sedang kamu usahain, kamu ngga lupa buat ngasih waktu ke diri kamu sendiri. Jangan terlalu keras ke diri kamu ya.. Gapapa sesekali kamu ngerasa cape, gapapa kalo ada sesuatu yang belum berhasil, gapapa kalo kamu butuh waktu buat istirahat. Kamu juga berhak nikmatin proses, bukan cuma sibuk memikirin hasil akhirnya.
+                    Makasih banyak sudah hadir dengan segala hal baik yang ada di diri kamu. Makasih banyak udah menjadi seseorang yang punya caranya sendiri buat ngasih kesan yang berharga. Aku harap kamu ngga pernah kehilangan sisi baik itu, tetap jadi diri kamu sendiri ya, dan terus tumbuh jadi versi diri kamu yang semakin kamu banggakan.
+                    Mungkin aku ngga selalu bisa bilang semua hal ini secara langsung. Ada beberapa hal yang terkadang lebih mudah aku tulis, ketik daripada aku ucapin. Jadi, lewat hadiah kecil ini aku mau kamu, ada seseorang yang ikut bersyukur disaat bertambahnya usia kamu hari ini dan berharap banyak hal baik datang dalam kehidupan kamu.
+                    Sekali lagi, Barakallah fii umrik, Sinta.
+                    Semoga tahun ini jadi salah satu bagian terbaik di hidup kamu. Semoga lebih banyak senyum daripada air mata, lebih banyak kabar baik daripada kekhawatiran, dan lebih banyak hal yang bisa kamu syukuri. Take care of yourself, okay?
+                    And please, don't forget to smile. Karena senyum kamu adalah salah satu hal sederhana yang selalu menyenangkan buat diliat. Seneng banget bisa kenal kamu.
+                    </p>                         
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 13: PENUTUP SEDERHANA, FOTO PENGIRIM & TINGGALKAN PESAN -->
+        <section id="slide-13" class="slide">
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9 text-center">
+                <span class="px-3.5 py-1 rounded-full bg-roseBlush text-rosePrimary text-xs font-semibold">Bab 13 · Penutup</span>
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-inkDark mt-2">
+                    Barakallah fii umrik, <span class="text-gradient-rose">Sinta</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-2 max-w-md mx-auto leading-relaxed">
+                    Udah sampai akhir aja nih, hehe. Aku ngga tahu bagian mana yang paling kamu suka, tapi aku harap kamu bisa nikmatin setiap hal kecil yang aku siapin di sini. Sekali lagi, Barakallah Fii Umrik!
+                </p>
+
+                <div class="mt-4 flex flex-col items-center">
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-rosePrimary via-champagne to-roseBlush shadow-lg">
+                        <img src="foto.jpeg" alt="La Ode Ihsan Ramadhani" class="w-full h-full object-cover rounded-full bg-white">
+                    </div>
+                    <p class="mt-2.5 text-xs text-inkMuted">Dari aku,</p>
+                    <p class="font-serif text-lg sm:text-xl font-bold text-inkDark">La Ode Ihsan Ramadhani</p>
+                </div>
+
+                <!-- Kolom Tinggalkan Pesan (Langsung hilang dari layar & terkirim tanpa ditampilkan di web) -->
+                <div id="secret-reply-box" class="mt-4 max-w-md mx-auto p-3.5 rounded-2xl bg-white/85 border border-roseBlush text-left shadow-sm">
+                    <label for="sinta-secret-message" class="block text-xs font-semibold text-inkDark mb-1.5">
+                        💌 Kalo ada hal yang mau kamu sampein, ntah itu dari cara aku nyusun kalimat, desain web, bisa banget ko ketik disini:
+                    </label>
+                    <textarea id="sinta-secret-message" rows="2"
+                        placeholder="Ketik pesan apa aja di sini ya..."
+                        class="w-full rounded-xl bg-roseSoft/60 border border-roseBlush focus:border-rosePrimary focus:outline-none p-2.5 text-xs sm:text-sm text-inkDark placeholder:text-inkMuted/60 resize-none"></textarea>
+                    <div class="mt-2 flex items-center justify-end">
+                        <button type="button" id="send-secret-btn" onclick="sendSecretMessageToSender()" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-rosePrimary to-roseDeep text-white text-xs font-semibold shadow-sm hover:scale-105 active:scale-95 transition cursor-pointer">
+                            Kirim Pesan →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Notifikasi Setelah Pesan Terkirim -->
+                <div id="secret-reply-sent" class="hidden mt-4 max-w-md mx-auto p-3.5 rounded-2xl bg-roseBlush/80 border border-rosePrimary/40 text-center">
+                    <p class="text-xs sm:text-sm font-semibold text-roseDeep">
+                        ✓ Pesan kamu udah terkirim!
+                    </p>
+                    <p class="text-[11px] text-inkMuted mt-0.5">
+                        Makasih banyak udah nyempetin nulis pesan buat aku ya🤍
+                    </p>
+                </div>
+
+                <button type="button" onclick="fireConfettiBurst()" class="mt-4 px-6 py-2.5 rounded-full bg-white border border-roseBlush text-rosePrimary text-xs sm:text-sm font-semibold shadow-sm hover:scale-105 transition cursor-pointer">
+                    🎉 Rayakan Sekali Lagi
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <footer class="fixed bottom-0 left-0 right-0 z-30 px-4 py-3 md:px-8 md:py-4 flex items-center justify-between pointer-events-none">
+        <button type="button" id="btn-prev" onclick="prevSlide()" class="pointer-events-auto glass-panel px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-inkDark disabled:opacity-40 transition hover:scale-105 active:scale-95 cursor-pointer">
+            ← Sebelumnya
+        </button>
+
+        <button type="button" id="btn-next" onclick="nextSlide()" class="pointer-events-auto px-5 py-2.5 rounded-full bg-gradient-to-r from-rosePrimary to-roseDeep text-white text-xs sm:text-sm font-semibold shadow-lg flex items-center gap-2 transition hover:scale-105 active:scale-95 cursor-pointer">
+            <span id="btn-next-text">Lanjut</span>
+            <span>→</span>
+        </button>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

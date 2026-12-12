@@ -1,0 +1,395 @@
+/* ==================== BASE & TYPOGRAPHY ==================== */
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: radial-gradient(circle at 20% 20%, #FFF7FA 0%, #FFE8F0 45%, #FFF0F5 100%);
+    color: #4A2535;
+    user-select: none;
+}
+
+textarea {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.font-serif {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* ==================== 3D CANVAS & CURSOR GLOW ==================== */
+#bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+}
+
+#cursor-glow {
+    position: fixed;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(225, 91, 136, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+    transition: left 0.12s ease-out, top 0.12s ease-out;
+}
+
+/* ==================== COUNTDOWN OVERLAY ==================== */
+#countdown-overlay {
+    background: radial-gradient(circle at center, rgba(255, 240, 245, 0.92) 0%, rgba(255, 228, 236, 0.96) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+#countdown-overlay.fade-out {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.04);
+}
+
+/* ==================== GLASSMORPHISM PANELS ==================== */
+.glass-panel {
+    background: rgba(255, 252, 253, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1.5px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 18px 45px rgba(184, 59, 102, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition: transform 0.25s ease-out, box-shadow 0.3s ease;
+}
+
+.glass-card-sub {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 228, 236, 0.95);
+    box-shadow: 0 8px 24px rgba(225, 91, 136, 0.06);
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-card-sub:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 12px 28px rgba(225, 91, 136, 0.12);
+}
+
+.text-gradient-rose {
+    background: linear-gradient(135deg, #E15B88 0%, #B83B66 55%, #D4AF37 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ==================== SLIDE SYSTEM ==================== */
+.slide-container {
+    position: relative;
+    z-index: 10;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4.5rem 1rem 5.5rem 1rem;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(48px) scale(0.98);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.6s;
+}
+
+.slide > .glass-panel {
+    width: 100%;
+    max-width: 48rem;
+    margin: auto;
+}
+
+.slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0) scale(1);
+}
+
+.slide.exit-left {
+    opacity: 0;
+    transform: translateX(-48px) scale(0.98);
+}
+
+/* Staggered Reveal Animations */
+.slide.active .reveal-1 { animation: fadeUp 0.6s 0.05s both; }
+.slide.active .reveal-2 { animation: fadeUp 0.6s 0.15s both; }
+.slide.active .reveal-3 { animation: fadeUp 0.6s 0.25s both; }
+.slide.active .reveal-4 { animation: fadeUp 0.6s 0.35s both; }
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+}
+
+.animate-float {
+    animation: floatSlow 4s ease-in-out infinite;
+}
+
+/* ==================== CUSTOM SCROLLBAR ==================== */
+.letter-scroll::-webkit-scrollbar,
+.slide::-webkit-scrollbar {
+    width: 5px;
+}
+
+.letter-scroll::-webkit-scrollbar-track,
+.slide::-webkit-scrollbar-track {
+    background: rgba(255, 228, 236, 0.35);
+    border-radius: 999px;
+}
+
+.letter-scroll::-webkit-scrollbar-thumb,
+.slide::-webkit-scrollbar-thumb {
+    background: rgba(225, 91, 136, 0.38);
+    border-radius: 999px;
+}
+
+/* ==================== EQUALIZER BAR ==================== */
+.eq-bar {
+    width: 3px;
+    background-color: #E15B88;
+    border-radius: 999px;
+    transition: height 0.2s ease;
+}
+
+.eq-playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite alternate; }
+.eq-playing .eq-bar:nth-child(2) { animation: eqBounce 0.5s 0.2s ease-in-out infinite alternate; }
+.eq-playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s 0.1s ease-in-out infinite alternate; }
+.eq-playing .eq-bar:nth-child(4) { animation: eqBounce 0.6s 0.3s ease-in-out infinite alternate; }
+
+@keyframes eqBounce {
+    0% { height: 4px; }
+    100% { height: 15px; }
+}
+
+/* ==================== FLIP CARDS (SLIDE 4) ==================== */
+.flip-card {
+    perspective: 1000px;
+    height: 185px;
+    cursor: pointer;
+}
+
+@media (max-width: 640px) {
+    .flip-card {
+        height: 170px;
+    }
+}
+
+.flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+}
+
+.flip-card.flipped .flip-card-inner {
+    transform: rotateY(180deg);
+}
+
+.flip-card-front,
+.flip-card-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 1.25rem;
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.flip-card-front {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1.5px solid #FFE4EC;
+    box-shadow: 0 8px 20px rgba(225, 91, 136, 0.07);
+}
+
+.flip-card-back {
+    background: linear-gradient(145deg, #FFF5F8 0%, #FFE4EC 100%);
+    border: 1.5px solid #F9B8CE;
+    color: #4A2535;
+    transform: rotateY(180deg);
+    overflow-y: auto;
+    justify-content: flex-start;
+    text-align: left;
+}
+
+/* ==================== CHAPTER NOTES & PRAYER CARDS ==================== */
+.chapter-note.opened {
+    background: #FFFFFF;
+    border-color: #F497B6;
+    box-shadow: 0 10px 26px rgba(225, 91, 136, 0.12);
+}
+
+.prayer-card {
+    cursor: pointer;
+}
+
+.prayer-card.opened {
+    background: linear-gradient(135deg, #FFFFFF 0%, #FFF0F5 100%);
+    border-color: #E15B88;
+    box-shadow: 0 10px 26px rgba(225, 91, 136, 0.14);
+}
+
+.prayer-card.opened .prayer-icon {
+    transform: scale(1.15);
+    transition: transform 0.3s ease;
+}
+
+/* ==================== MINI GAMES STYLES ==================== */
+/* Game 2: Falling Items */
+.falling-item {
+    position: absolute;
+    top: -42px;
+    font-size: 1.85rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    animation: fallDown linear forwards;
+    z-index: 5;
+}
+
+@keyframes fallDown {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(290px) rotate(25deg); }
+}
+
+/* Game 4: Memory Cards */
+.mem-card {
+    aspect-ratio: 1 / 1;
+    border-radius: 1.15rem;
+    background: linear-gradient(145deg, #FFFFFF, #FFE4EC);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 6px 16px rgba(225, 91, 136, 0.1);
+    font-size: 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.25s ease;
+}
+
+.mem-card:active {
+    transform: scale(0.93);
+}
+
+.mem-card.revealed,
+.mem-card.matched {
+    background: #FFFFFF;
+    border-color: #E15B88;
+}
+
+.mem-card.matched {
+    background: linear-gradient(145deg, #FFF0F5, #FFE4EC);
+    box-shadow: 0 4px 12px rgba(225, 91, 136, 0.18);
+}
+
+/* Game 6: Mini Puzzle 4 Potongan (2x2 Tap to Arrange) */
+.puzzle-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    width: 248px;
+    height: 248px;
+    padding: 6px;
+    gap: 6px;
+    border-radius: 1.35rem;
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid #F9B8CE;
+    box-shadow: 0 12px 28px rgba(225, 91, 136, 0.12);
+    transition: gap 0.45s ease, padding 0.45s ease;
+}
+
+@media (max-width: 640px) {
+    .puzzle-grid-4 {
+        width: 224px;
+        height: 224px;
+    }
+}
+
+.puzzle-grid-4.completed {
+    gap: 1px;
+    padding: 4px;
+    border-color: #E15B88;
+}
+
+.puzzle-tile-4 {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    border-radius: 0.85rem;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(184, 59, 102, 0.12);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.22s ease,
+                border-color 0.22s ease;
+}
+
+.puzzle-tile-4:hover {
+    transform: scale(1.02);
+}
+
+.puzzle-tile-4:active {
+    transform: scale(0.96);
+}
+
+.puzzle-tile-4.selected {
+    border: 3px solid #E15B88;
+    transform: scale(1.04);
+    box-shadow: 0 0 0 4px rgba(225, 91, 136, 0.24), 0 10px 20px rgba(184, 59, 102, 0.2);
+    z-index: 2;
+}
+
+.puzzle-tile-4.in-place {
+    border-color: #A5D6A7;
+}
+
+.puzzle-grid-4.completed .puzzle-tile-4 {
+    border: none;
+    border-radius: 0.45rem;
+    box-shadow: none;
+    cursor: default;
+    animation: puzzleTilePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes puzzleTilePop {
+    0% { transform: scale(0.92); }
+    60% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
